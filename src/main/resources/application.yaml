@@ -1,0 +1,56 @@
+server:
+  port: 8083
+
+spring:
+  jackson:
+    property-naming-strategy: SNAKE_CASE
+  cloud:
+    gateway:
+      server:
+        webflux:
+          globalcors:
+            cors-configurations:
+              "[/**]":
+                allowed-origins: "http://localhost:8081"
+                allowed-methods: "*"
+                allowed-headers: "*"
+                allow-credentials: true
+
+          routes:
+            - id: student-service
+              uri: https://student-render-egkh.onrender.com
+              predicates:
+                - Path=/student/**
+
+            - id: university-service
+              uri: https://university-render-egkh.onrender.com
+              predicates:
+                - Path=/university/**
+
+            - id: course-service
+              uri: https://course-render-jak0.onrender.com
+              predicates:
+                - Path=/courses/**
+              filters:
+                - RewritePath=/courses/(?<remaining>.*), /courses/${remaining}
+
+            - id: enrollment-service
+              uri: https://course-render-jak0.onrender.com
+              predicates:
+                - Path=/enrollments/**
+              filters:
+                - RewritePath=/enrollments/(?<remaining>.*), /enrollments/${remaining}
+
+            - id: chatbot-service
+              uri: http://localhost:8010
+              predicates:
+                - Path=/api/chatbot/**
+              filters:
+                - RewritePath=/api/chatbot/(?<remaining>.*), /api/chatbot/${remaining}
+
+            - id: graphql-service
+              uri: http://localhost:8002
+              predicates:
+                - Path=/graphql/**
+              filters:
+                - RewritePath=/graphql/(?<remaining>.*), /${remaining}
